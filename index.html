@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monthly Standings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div>
+        <div class="eyebrow">Fantasy Basketball</div>
+        <h1 id="league-name">Loading…</h1>
+      </div>
+      <a id="espn-link" class="espn-link" href="#" target="_blank" rel="noopener">Season standings on ESPN ›</a>
+    </div>
+  </header>
+
+  <div class="subnav">
+    <nav id="tabs" class="wrap tabs" aria-label="Month"></nav>
+  </div>
+
+  <main class="wrap">
+    <div id="error" class="card error" role="alert" hidden></div>
+
+    <div id="loading" class="card loading">
+      <div id="progress-text">Loading league…</div>
+      <div class="progress"><div id="progress-bar"></div></div>
+    </div>
+
+    <div id="content" hidden>
+      <section class="card heading">
+        <div>
+          <h2><span id="view-title"></span> <span id="status" class="pill"></span></h2>
+          <p id="view-range" class="sub"></p>
+        </div>
+        <div id="loser" class="loser">
+          <div id="loser-label" class="loser-label"></div>
+          <div id="loser-name" class="loser-name"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Roto Standings</h3>
+        <div class="scroll"><table id="points-table" class="standings"></table></div>
+      </section>
+
+      <section class="card">
+        <h3>Stats</h3>
+        <div class="scroll"><table id="stats-table" class="standings"></table></div>
+      </section>
+
+      <p class="footnote">
+        Each category is ranked using only this period's stats: best gets 9 points, worst gets 1, ties split.
+        Only players in active lineup slots count. Lowest total for the month takes the punishment.
+        Data from ESPN; not affiliated with ESPN.
+      </p>
+    </div>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "fantasy-monthly",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs"
+  }
+}

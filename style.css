@@ -1,0 +1,130 @@
+:root {
+  --bg: #edeef0;
+  --card: #fff;
+  --ink: #151617;
+  --ink-2: #48494a;
+  --ink-3: #6c6d6f;
+  --line: #dcdddf;
+  --line-soft: #f1f2f3;
+  --link: #0064c8;
+  --red: #d00;
+  --red-soft: #fdf0f0;
+  --green: #0a7d33;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 12px; }
+
+/* Top bar */
+.topbar { background: var(--ink); color: #fff; }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a5a6a7; }
+h1 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+.espn-link { color: #fff; font-size: 12px; text-decoration: none; white-space: nowrap; opacity: .85; }
+.espn-link:hover { opacity: 1; text-decoration: underline; }
+
+/* Month tabs */
+.subnav { background: var(--card); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab {
+  padding: 12px 12px 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); border-bottom-color: var(--link); }
+
+/* Cards */
+main { padding-top: 12px; padding-bottom: 32px; }
+.card { background: var(--card); border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); margin-bottom: 12px; padding: 14px 16px; }
+.card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.heading h2 { margin: 0; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sub { margin: 2px 0 0; color: var(--ink-3); font-size: 12px; }
+
+.pill { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 10px; }
+.pill.final { background: var(--line-soft); color: var(--ink-2); }
+.pill.live { background: #e7f5ec; color: var(--green); }
+
+.loser { border-left: 3px solid var(--red); padding: 2px 0 2px 12px; }
+.loser-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.loser-name { font-size: 17px; font-weight: 700; color: var(--red); }
+
+/* Tables */
+.scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+.standings { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.standings th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.standings td { padding: 9px 8px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+.standings tbody tr:last-child td { border-bottom: 0; }
+.standings tbody tr:hover td { background: #fafafa; }
+.standings .num { text-align: right; }
+.standings .rk { width: 40px; color: var(--ink-3); }
+.team-inner { display: flex; align-items: center; gap: 8px; }
+.team-inner img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; }
+.team-name { color: var(--link); font-weight: 500; }
+.standings td.strong { font-weight: 700; }
+.standings td.muted { color: var(--ink-3); }
+.standings td.sorted { background: #f7f8f9; }
+
+.sortable { cursor: pointer; user-select: none; }
+.sortable:hover, .sortable:focus-visible { color: var(--link); outline: none; }
+.sortable.sorted { color: var(--ink); }
+.sortable.sorted.desc::after { content: " ▾"; }
+.sortable.sorted.asc::after { content: " ▴"; }
+
+.last-place td, .standings tbody tr.last-place:hover td, .last-place td.sorted { background: var(--red-soft); }
+.tag { background: var(--red); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; }
+
+/* Loading and errors */
+.loading { color: var(--ink-2); }
+.progress { height: 4px; margin-top: 10px; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+#progress-bar { height: 100%; width: 0; background: var(--link); transition: width .15s; }
+.error { color: var(--red); }
+
+.footnote { margin: 4px 4px 0; color: var(--ink-3); font-size: 12px; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 18px; }
+  .espn-link { display: none; }
+  .standings th, .standings td { padding-left: 6px; padding-right: 6px; }
+}
+
+/* Phones: tighten the tables so the totals stay on screen where possible. */
+@media (max-width: 640px) {
+  .card { padding: 12px; }
+  .scroll { margin: 0 -12px; padding: 0 12px; }
+  .standings { font-size: 12px; }
+  .standings th { font-size: 10px; }
+  .standings th, .standings td { padding-left: 4px; padding-right: 4px; }
+  .standings .rk { width: 20px; }
+  .team-inner img, .tag { display: none; }
+  .team-name { display: block; max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Narrow windows: trim cell padding so the TOT column stays visible. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .standings th, .standings td { padding-left: 5px; padding-right: 5px; }
+}
