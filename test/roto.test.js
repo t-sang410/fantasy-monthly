@@ -86,3 +86,9 @@ test('groupByMonth splits periods by month and marks finished months', () => {
   assert.deepEqual([months[1].periods[0], months[1].periods.at(-1)], [43, 58]);
   assert.equal(months[1].complete, false);
 });
+
+test('nobody is flagged last when every team is level', () => {
+  const rows = rankRoto({ 1: totals({}), 2: totals({}), 3: totals({}) });
+  assert.deepEqual(rows.map((r) => r.isLast), [false, false, false]);
+  assert.deepEqual(rows.map((r) => r.rank), [1, 1, 1]);
+});

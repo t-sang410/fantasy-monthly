@@ -105,7 +105,8 @@ export function rankRoto(totalsByTeam) {
   rows.forEach((row, idx) => {
     // Teams level on total share the same rank.
     row.rank = idx > 0 && rows[idx - 1].total === row.total ? rows[idx - 1].rank : idx + 1;
-    row.isLast = n > 1 && row.total === lowest;
+    // Nobody is "last" when every team is level (e.g. a day with no games).
+    row.isLast = n > 1 && row.total === lowest && rows[0].total !== lowest;
   });
   return rows;
 }

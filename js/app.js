@@ -4,6 +4,7 @@ import { loadDays, loadLeague } from './espn.js';
 
 const $ = (id) => document.getElementById(id);
 const SEASON_KEY = 'season';
+const DAY_KEY = 'day';
 
 let league;
 let views = []; // [{ key, label, periods, complete }]
@@ -31,15 +32,61 @@ async function init() {
   });
 
   renderTabs();
-  window.addEventListener('hashchange', () => select(currentKey()));
-  await select(currentKey());
+  setUpDayNav();
+  window.addEventListener('hashchange', () => select(currentView()));
+  await select(currentView());
 }
 
-function currentKey() {
+function currentView() {
   const fromHash = location.hash.slice(1);
-  if (views.some((v) => v.key === fromHash)) return fromHash;
+  if (fromHash === DAY_KEY || fromHash.startsWith(`${DAY_KEY}-`)) return dayView(fromHash.slice(DAY_KEY.length + 1));
   // Default: the month in progress (the last calendar month in the list).
-  return views[views.length - 2]?.key ?? SEASON_KEY;
+  return views.find((v) => v.key === fromHash) ?? views[views.length - 2] ?? views[0];
+}
+
+// ---- Daily view ---------------------------------------------------------------
+
+const isoOf = (period) => periodDate(period, CONFIG.seasonStartIso);
+
+/** Scoring period for an ISO date, clamped to the days played so far. Bad input means today. */
+function periodOf(iso) {
+  const ms = Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${CONFIG.seasonStartIso}T00:00:00Z`);
+  const period = Number.isFinite(ms) ? Math.round(ms / 86400000) + 1 : league.latestPeriod;
+  return Math.min(Math.max(period, league.firstPeriod), league.latestPeriod);
+}
+
+function dayView(iso) {
+  const period = periodOf(iso);
+  const [y, m, d] = isoOf(period).split('-').map(Number);
+  return {
+    key: DAY_KEY,
+    isDay: true,
+    period,
+    label: new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+    periods: [period],
+    complete: period < league.latestPeriod,
+  };
+}
+
+function goToDay(period) {
+  location.hash = `${DAY_KEY}-${isoOf(Math.min(Math.max(period, league.firstPeriod), league.latestPeriod))}`;
+}
+
+function setUpDayNav() {
+  const picker = $('day-picker');
+  picker.min = isoOf(league.firstPeriod);
+  picker.max = isoOf(league.latestPeriod);
+  picker.addEventListener('change', () => { if (picker.value) goToDay(periodOf(picker.value)); });
+  $('day-prev').addEventListener('click', () => goToDay(periodOf(picker.value) - 1));
+  $('day-next').addEventListener('click', () => goToDay(periodOf(picker.value) + 1));
+}
+
+function renderDayNav(view) {
+  $('day-nav').hidden = !view.isDay;
+  if (!view.isDay) return;
+  $('day-picker').value = isoOf(view.period);
+  $('day-prev').disabled = view.period <= league.firstPeriod;
+  $('day-next').disabled = view.period >= league.latestPeriod;
 }
 
 function monthLabel(key) {
@@ -55,7 +102,7 @@ function dayLabel(iso) {
 function renderTabs() {
   const nav = $('tabs');
   nav.replaceChildren(
-    ...views.map((v) => {
+    ...[...views, { key: DAY_KEY, label: 'Daily' }].map((v) => {
       const a = document.createElement('a');
       a.href = `#${v.key}`;
       a.textContent = v.label;
@@ -66,10 +113,9 @@ function renderTabs() {
   );
 }
 
-async function select(key) {
-  const view = views.find((v) => v.key === key);
+async function select(view) {
   const token = ++loadToken;
-  for (const tab of $('tabs').children) tab.classList.toggle('active', tab.dataset.key === key);
+  for (const tab of $('tabs').children) tab.classList.toggle('active', tab.dataset.key === view.key);
 
   $('error').hidden = true;
   $('content').hidden = true;
@@ -107,12 +153,16 @@ function renderView(view) {
   const from = dayLabel(periodDate(view.periods[0], CONFIG.seasonStartIso));
   const to = dayLabel(periodDate(view.periods[view.periods.length - 1], CONFIG.seasonStartIso));
   $('view-title').textContent = view.label;
-  $('view-range').textContent = `${from} – ${to} · ${view.periods.length} days${view.complete ? '' : ' · in progress, includes today’s live games'}`;
+  const noGames = rows.every((r) => r.totals[STAT.GP] === 0);
+  $('view-range').textContent = view.isDay
+    ? (noGames ? (view.complete ? 'No games counted for any team on this day' : 'No games counted yet today') : (view.complete ? 'Single day' : 'Single day · in progress, includes live games'))
+    : `${from} – ${to} · ${view.periods.length} days${view.complete ? '' : ' · in progress, includes today’s live games'}`;
+  renderDayNav(view);
   $('status').textContent = view.complete ? 'Final' : 'In progress';
   $('status').className = `pill ${view.complete ? 'final' : 'live'}`;
 
   const losers = rows.filter((r) => r.isLast).map((r) => league.teams[r.teamId]?.name ?? `Team ${r.teamId}`);
-  const isMonth = view.key !== SEASON_KEY;
+  const isMonth = view.key !== SEASON_KEY && !view.isDay;
   $('loser').hidden = !isMonth;
   if (isMonth) {
     $('loser-label').textContent = view.complete

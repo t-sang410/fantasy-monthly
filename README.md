@@ -7,9 +7,10 @@ Monthly roto standings for an ESPN fantasy basketball league. ESPN only shows se
 ## What it shows
 
 - A tab for each month of the season, plus a full-season tab.
+- A **Daily** tab that ranks the league on a single day's stats. It opens on today; use Prev, Next or the date picker to move around. Each day has its own link, e.g. `#day-2026-12-16`.
 - **Roto Standings**: points earned in each category (FG%, FT%, 3PM, REB, AST, STL, BLK, PTS) and the total.
 - **Stats**: the raw numbers behind those points, plus games played.
-- The last-place team is highlighted. A finished month says "Punishment goes to"; the current month says "Currently in last place".
+- The last-place team is highlighted. The punishment banner only appears on month tabs: a finished month says "Punishment goes to"; the current month says "Currently in last place".
 - Click a column header to sort by it; click **RK** to go back to rank order.
 - Each month has its own link, e.g. `#2026-11` for November 2026.
 

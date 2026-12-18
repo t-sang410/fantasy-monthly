@@ -128,3 +128,20 @@ main { padding-top: 12px; padding-bottom: 32px; }
 @media (min-width: 641px) and (max-width: 900px) {
   .standings th, .standings td { padding-left: 5px; padding-right: 5px; }
 }
+
+/* Daily view: previous / date / next */
+.day-nav { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.day-nav button, .day-nav input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.day-nav button { cursor: pointer; font-weight: 600; color: var(--link); }
+.day-nav button:hover:not(:disabled) { background: var(--line-soft); }
+.day-nav button:disabled { color: var(--ink-3); opacity: .5; cursor: default; }
+.day-nav[hidden] { display: none; }
